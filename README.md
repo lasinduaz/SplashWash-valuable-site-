@@ -96,7 +96,8 @@ It's designed for personal study, testing, and write-ups as part of a cybersecur
 
 - XAMPP or WAMP both work well.
 - Place the project under `htdocs` or the equivalent web root.
-- Run your terminal/editor with elevated permissions if file-permission issues come up.
+- Run your terminal/editor with elevated permissions if file-permission issues come up.   
+-  `[After viste this URL foe check out the site](http://localhost/SplashWash-valuable-site-/)`
 </details>
 
 <details>
