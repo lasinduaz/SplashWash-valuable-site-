@@ -1,51 +1,40 @@
-# ── Stage 1: base PHP + Apache (mirrors XAMPP stack) ──────────────────────────
 FROM php:8.2-apache
 
-# System dependencies
-RUN apt-get update && apt-get install -y \
-    libpng-dev \
-    libonig-dev \
-    libxml2-dev \
-    libzip-dev \
-    zip \
-    unzip \
-    curl \
-    && docker-php-ext-install \
-        pdo \
-        pdo_mysql \
-        mysqli \
-        mbstring \
-        zip \
-        exif \
-        pcntl \
-        bcmath \
-        gd \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+ENV APACHE_DOCUMENT_ROOT=/var/www/html \
+    APP_ENV=production
 
-# Enable Apache mod_rewrite (needed for most PHP apps)
-RUN a2enmod rewrite
+# The application uses PDO MySQL. Composer and curl are included for dependency installation and healthchecks.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && docker-php-ext-install pdo_mysql \
+    && a2enmod headers rewrite \
+    && rm -rf /var/lib/apt/lists/*
 
-# Install Composer
 COPY --from=composer:2.7 /usr/bin/composer /usr/bin/composer
 
-# Set working directory to Apache web root
-WORKDIR /var/www/html
+WORKDIR ${APACHE_DOCUMENT_ROOT}
 
-# Copy application source
-COPY application/ .
+# Copy dependency metadata first so Docker can reuse this layer between source changes.
+COPY composer.json composer.lock ./
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --no-progress \
+    --prefer-dist \
+    --optimize-autoloader
 
-# Copy Apache virtual host config
+# Keep the repository layout intact because the frontend uses application-relative paths.
+COPY index.html ./
+COPY application ./application
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 
-# Install PHP dependencies if composer.json exists
-RUN if [ -f composer.json ]; then \
-        composer install --no-dev --optimize-autoloader --no-interaction; \
-    fi
-
-# Fix permissions
-RUN chown -R www-data:www-data /var/www/html \
-    && chmod -R 755 /var/www/html
+RUN chown -R www-data:www-data ${APACHE_DOCUMENT_ROOT} \
+    && find ${APACHE_DOCUMENT_ROOT} -type d -exec chmod 755 {} \; \
+    && find ${APACHE_DOCUMENT_ROOT} -type f -exec chmod 644 {} \;
 
 EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD curl --fail http://localhost/index.html || exit 1
 
 CMD ["apache2-foreground"]
