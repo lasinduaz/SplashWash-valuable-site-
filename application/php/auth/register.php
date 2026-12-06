@@ -1,7 +1,8 @@
 <?php
 // /application/php/auth/register.php
 
-session_start();
+require_once __DIR__ . '/../config/session.php';
+start_app_session();
 require_once __DIR__ . '/../config/db_connection.php';
 require_once __DIR__ . '/../config/input_security.php';
 

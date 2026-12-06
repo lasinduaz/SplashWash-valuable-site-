@@ -9,7 +9,12 @@ async function postForm(url, formEl) {
   // FIX 1: Return an object with both text and HTTP status so callers can distinguish
   //         success from server-side errors. Previously only the body text was returned,
   //         so a 401/500 from the server was silently treated the same as a 200.
-  return { text, ok: res.ok, status: res.status };
+  return {
+    text,
+    ok: res.ok,
+    status: res.status,
+    redirect: res.headers.get('X-Role-Redirect')
+  };
 }
 
 function showFieldMessage(msgEl, text, isSuccess) {
@@ -42,16 +47,18 @@ document.addEventListener('DOMContentLoaded', () => {
       loginBtn.disabled = true; // FIX 3: Prevent double-submit
 
       try {
-        const { text, ok } = await postForm('../../php/auth/login.php', loginForm);
+        const response = await postForm('../../php/auth/login.php', loginForm);
+        const { text, ok } = response;
         showFieldMessage(msg, text, ok);
 
         // FIX 4: On success, redirect to the appropriate dashboard instead of staying
         //         on the login page (previously the comment said "keep manual for demo"
         //         but there was no redirect at all, leaving users stranded after login).
         if (ok && text.toLowerCase().includes('successful')) {
+          const destination = response.redirect || '../services/view.html';
           // A brief delay so the user reads the success message before navigating
           setTimeout(() => {
-            window.location.href = '../dashboard/admin.html';
+            window.location.href = destination;
           }, 800);
         }
       } catch (err) {

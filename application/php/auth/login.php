@@ -1,8 +1,8 @@
 <?php
 // /application/php/auth/login.php
 
-// FIX 1 session_start() must come BEFORE any logic or output
-session_start();
+require_once __DIR__ . '/../config/session.php';
+start_app_session();
 
 // FIX 2: Removed the dead unreachable block that referenced $login_successful
 //         (it was above require_once and never set, causing a logical dead-code error)
@@ -40,6 +40,22 @@ if ($user && ($password === $user['password'] || password_verify($password, $use
     $_SESSION['user_id']  = $user['id'];
     $_SESSION['username'] = $user['username'];
     $_SESSION['role']     = $user['role'];
+
+    $redirects = [
+        'admin'      => '../../views/dashboard/admin.php',
+        'customer'   => '../../views/services/view.html',
+        'technician' => '../../views/dashboard/technician.php',
+    ];
+
+    if (!isset($redirects[$user['role']])) {
+        $_SESSION = [];
+        session_destroy();
+        http_response_code(403);
+        echo "Invalid account role.";
+        exit;
+    }
+
+    header('X-Role-Redirect: ' . $redirects[$user['role']]);
 
     echo "Login successful. Hello, " . htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8');
 } else {
