@@ -3,6 +3,7 @@
 
 require_once __DIR__ . '/../config/session.php';
 start_app_session();
+require_csrf_token();
 
 // FIX 2: Removed the dead unreachable block that referenced $login_successful
 //         (it was above require_once and never set, causing a logical dead-code error)
@@ -29,13 +30,11 @@ $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
 $stmt->execute([$username]);
 $user = $stmt->fetch();
 
-// FIX 6 Verify password with password_verify() against a hash.
-//         For the demo seed data (plaintext), we fall back to direct comparison
-//         but the architecture is now correct for hashed passwords.
-//         In production: only password_verify() should be used.
-if ($user && ($password === $user['password'] || password_verify($password, $user['password']))) {
+// Verify password strictly with password_verify() against the stored bcrypt hash.
+if ($user && password_verify($password, $user['password'])) {
     // FIX 7 Regenerate session ID on login to prevent session fixation attacks
     session_regenerate_id(true);
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
     $_SESSION['user_id']  = $user['id'];
     $_SESSION['username'] = $user['username'];

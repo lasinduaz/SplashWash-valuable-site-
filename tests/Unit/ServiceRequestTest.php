@@ -6,6 +6,8 @@ use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+require_once __DIR__ . '/../../application/php/config/input_security.php';
+
 /**
  * Unit tests for ServiceRequest business logic.
  * These tests do NOT hit the database — pure logic only.
@@ -63,11 +65,10 @@ class ServiceRequestTest extends TestCase
     #[DataProvider('sqlInjectionProvider')]
     public function car_model_rejects_sql_injection(string $input): void
     {
-        // Simulate what htmlspecialchars does before DB insert
-        $sanitized = htmlspecialchars($input, ENT_QUOTES, 'UTF-8');
-
-        $this->assertStringNotContainsString("'", $sanitized);
-        $this->assertStringNotContainsString('"', $sanitized);
+        $this->assertTrue(
+            detect_sql_injection($input),
+            'The application input guard should detect this test payload.'
+        );
     }
 
     public static function sqlInjectionProvider(): array

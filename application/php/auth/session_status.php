@@ -14,4 +14,5 @@ echo json_encode([
     'authenticated' => true,
     'username' => $_SESSION['username'] ?? '',
     'role' => $_SESSION['role'] ?? '',
+    'csrf_token' => get_csrf_token(),
 ]);

@@ -52,6 +52,7 @@
     </main>
   </div>
 
+  <script src="../../static/scripts/csrf.js"></script>
   <script>
     // FIX 3 Calendar page now actually submits appointments via the PHP endpoint
     //         (was a completely static placeholder with zero functionality)
@@ -72,7 +73,13 @@
       fd.append('notes',         document.getElementById('notes').value);
 
       try {
-        const res = await fetch('../../php/appointments/create_appointment.php', { method: 'POST', body: fd });
+        const csrfToken = await window.getCsrfToken();
+        const res = await fetch('../../php/appointments/create_appointment.php', {
+          method: 'POST',
+          body: fd,
+          credentials: 'same-origin',
+          headers: { 'X-CSRF-Token': csrfToken }
+        });
         const txt = await res.text();
         msgEl.textContent  = txt;
         msgEl.style.color  = res.ok ? '#a7f3d0' : '#fca5a5';

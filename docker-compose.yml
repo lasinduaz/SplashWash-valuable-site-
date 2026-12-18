@@ -18,7 +18,8 @@ services:
       DB_USER: carwash_user
       DB_PASS: carwash_pass
     volumes:
-      - ./application:/var/www/html   # hot-reload during development
+      - ./application:/var/www/html/application   # hot-reload during development
+      - ./index.html:/var/www/html/index.html:ro
     depends_on:
       db:
         condition: service_healthy
@@ -39,7 +40,7 @@ services:
       - "3306:3306"         # connect via localhost:3306 (same as XAMPP)
     volumes:
       - db_data:/var/lib/mysql
-      - ./car_wash_db.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/car_wash_db.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_secret"]
       interval: 10s

@@ -6,7 +6,7 @@
   const logoutUrl = new URL('../../php/auth/logout.php', scriptUrl).href;
   const loginUrl = new URL('../../views/auth/login.html', scriptUrl).href;
 
-  function addLogoutButton() {
+  function addLogoutButton(csrfToken) {
     const nav = document.querySelector('.nav');
     if (!nav || document.getElementById('logoutBtn')) return;
 
@@ -18,7 +18,11 @@
     button.addEventListener('click', async () => {
       button.disabled = true;
       try {
-        const response = await fetch(logoutUrl, { method: 'POST' });
+        const response = await fetch(logoutUrl, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: csrfToken ? { 'X-CSRF-Token': csrfToken } : {}
+        });
         if (!response.ok) throw new Error('Logout failed');
         window.location.href = loginUrl;
       } catch (error) {
@@ -32,7 +36,7 @@
   fetch(statusUrl, { credentials: 'same-origin' })
     .then(response => response.ok ? response.json() : null)
     .then(state => {
-      if (state && state.authenticated) addLogoutButton();
+      if (state && state.authenticated) addLogoutButton(state.csrf_token || '');
     })
     .catch(() => {
       // Unauthenticated pages do not need to display a session error.

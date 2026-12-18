@@ -112,41 +112,33 @@ It's designed for personal study, testing, and write-ups as part of a cybersecur
 
 The default database connection file is [`application/php/config/db_connection.php`](application/php/config/db_connection.php). It ships with local-only defaults (e.g. `root` with no password) — update these to match your environment. Since this file contains credentials, avoid committing real/non-default secrets to version control.
 
-## Known Vulnerabilities (By Design)
+## Security Notes
 
-This app intentionally includes the following weaknesses so they can be studied and exploited in a controlled lab, roughly mapped to the **OWASP Top 10**:
+The application uses prepared statements, escaped output, server-side authorization checks, CSRF tokens on state-changing requests, and one-way password hashing. Dashboard HTML shells are served through authenticated PHP wrappers, and appointment creation validates future dates and technician assignments.
 
-| Vulnerability | Where it shows up |
-|---|---|
-| **SQL Injection** | Database-backed endpoints using raw, unparameterized queries |
-| **Cross-Site Scripting (XSS)** | Pages that insert server output into the DOM without escaping |
-| **CSRF** | Forms and state-changing actions with no anti-CSRF tokens |
-| **Plaintext password storage** | Registration/login flow does not hash passwords |
-| **Broken access control** | Role-based pages/actions don't fully enforce authorization |
-| **Weak/default credentials** | `db_connection.php` uses `root` for local setup |
-| **Inconsistent output handling** | Some pages use safe DOM text handling; others don't — intentionally, to practice spotting the difference |
+The default credentials and database settings are for local development only. Change them before any deployment, and do not expose this demo to the public internet without a full production security review.
 
 ## Learning Goals
 
 - Understand how common web vulnerabilities work in a realistic app context
 - Practice safe testing and exploitation in a local environment
-- Practice remediation: prepared statements, output encoding, CSRF tokens, password hashing (`password_hash`/`password_verify`), and proper role-based access control
+- Practice the implementation: prepared statements, output encoding, CSRF tokens, password hashing (`password_hash`/`password_verify`), and role-based access control
 
 ## Suggested Workflow
 
 1. Fork the project.
 2. Run it locally on macOS, Windows, or Linux.
-3. Explore the app's flows and identify the vulnerable ones.
-4. Document what you find (write-ups make great portfolio material).
-5. Patch the code in a separate branch to practice hardening.
+3. Explore the app's flows and review the defensive controls.
+4. Run the test suite and document any improvements.
+5. Keep local credentials and deployment configuration out of version control.
 
 ## Forking This Project
 
-Feel free to fork this and build on it for your own learning. If you do, please keep your fork private, or restrict use to an isolated lab environment, unless you've cleaned up the insecure parts first.
+Feel free to fork this and build on it for your own learning. Review and replace the demo credentials before deploying a fork.
 
 ## Safe Usage Reminder
 
-This project is for **offline learning and local testing only**. Do not deploy it on a public server or expose it to the internet.
+This project is intended for **local testing and development**. Do not deploy it publicly without replacing demo secrets and completing a security review.
 
 ## License
 

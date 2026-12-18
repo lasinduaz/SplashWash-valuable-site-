@@ -3,7 +3,13 @@
 
 async function postForm(url, formEl) {
   const fd = new FormData(formEl);
-  const opts = { method: 'POST', body: fd };
+  const csrfToken = await window.getCsrfToken();
+  const opts = {
+    method: 'POST',
+    body: fd,
+    credentials: 'same-origin',
+    headers: { 'X-CSRF-Token': csrfToken }
+  };
   const res = await fetch(url, opts);
   const text = await res.text();
   // FIX 1: Return an object with both text and HTTP status so callers can distinguish

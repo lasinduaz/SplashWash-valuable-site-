@@ -70,18 +70,16 @@ CREATE TABLE IF NOT EXISTS appointments (
 -- SEED DATA  (each user/request inserted exactly once)
 -- ============================================================
 
--- Users
--- Passwords shown in plaintext for demo only.
--- In production hash with bcrypt before INSERT.
+-- Users (bcrypt hashes for demo passwords: admin123, tech123, tech456, pass123, pass456, pass789, secure, mypass)
 INSERT INTO users (username, password, role) VALUES
-('admin',          'admin123', 'admin'),
-('tech1',          'tech123',  'technician'),
-('tech2',          'tech456',  'technician'),
-('john_doe',       'pass123',  'customer'),
-('jane_smith',     'pass456',  'customer'),
-('mike_johnson',   'pass789',  'customer'),
-('sarah_williams', 'secure',   'customer'),
-('david_brown',    'mypass',   'customer');
+('admin',          '$2y$12$dft1f.E8MvoJ9BcMA2f8Kuq6kMrnkienevw7BA63dkbKoIlR.mX7e', 'admin'),
+('tech1',          '$2y$12$HNCS5riYYp/ENYMJgRKZp.YVZ7W..3qiv/HqDZbO7dzfCwP2go2K.', 'technician'),
+('tech2',          '$2y$12$/WKA3jFKEjS7z3J3TZvsE.nc56NVD6ZCRpRr9vESqcXYidbPbAaD.', 'technician'),
+('john_doe',       '$2y$12$5vzICgYKvxxruZ.DShxDLel51jc/F/ozIELGiEL4EED3XSYuwDJJS', 'customer'),
+('jane_smith',     '$2y$12$iuVyjobDyIHXDyp.crwqNO3X2tx5k3vTXoHZ6PlUcXcH8/./el1z6', 'customer'),
+('mike_johnson',   '$2y$12$YR.d8dNHcehbgalOldf5QetFwEqgRU.qLxeN09zBSKpdCR6Efdxga', 'customer'),
+('sarah_williams', '$2y$12$m6bIb9sUVtiCO84a.a5f5.1u5V660V.BzKbaS9zYHod0dOc9Ibnpa', 'customer'),
+('david_brown',    '$2y$12$QqsCKKfYOIktLUIp8puXJugH77okF20plnkxHDQN4UI4uCZjOFP6C', 'customer');
 
 -- Service requests
 -- user_id references: john_doe=4, jane_smith=5, mike_johnson=6,

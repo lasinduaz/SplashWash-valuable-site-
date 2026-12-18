@@ -163,7 +163,13 @@
       form.append('service_description', service_description);
 
       try {
-        const r   = await fetch('../../php/services/create_service.php', { method: 'POST', body: form });
+        const csrfToken = await window.getCsrfToken();
+        const r = await fetch('../../php/services/create_service.php', {
+          method: 'POST',
+          body: form,
+          credentials: 'same-origin',
+          headers: { 'X-CSRF-Token': csrfToken }
+        });
         const txt = await r.text();
         msgEl.textContent   = txt;
         msgEl.style.color   = r.ok ? '#a7f3d0' : '#fca5a5';
@@ -184,6 +190,7 @@
     // Initial load
     fetchServices();
   </script>
+  <script src="../../static/scripts/csrf.js"></script>
   <script src="../../static/scripts/session.js"></script>
 </body>
 </html>

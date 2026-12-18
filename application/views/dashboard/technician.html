@@ -39,20 +39,17 @@
     async function loadAppointments() {
       const el = document.getElementById('appointments');
       try {
-        const res = await fetch('../../php/services/view_services.php');
+        const res = await fetch('../../php/appointments/view_appointments.php');
         if (res.status === 401) {
           el.innerHTML = '<div class="small">Please <a href="../auth/login.html" style="color:var(--accent)">log in</a>.</div>';
           return;
         }
-        const html = await res.text();
-        const tmp  = document.createElement('div');
-        tmp.innerHTML = html;
-        const items = tmp.querySelectorAll('.service');
+        const items = await res.json();
         if (!items.length) { el.textContent = 'No assigned appointments.'; return; }
         el.innerHTML = '';
         items.forEach(it => {
-          const title = it.querySelector('h4') ? it.querySelector('h4').textContent : 'Unknown';
-          const status = it.querySelectorAll('p')[1] ? it.querySelectorAll('p')[1].textContent : '';
+          const title = it.car_model || 'Unknown';
+          const status = `${it.scheduled_for} — ${it.status}`;
           const node = document.createElement('div');
           node.className = 'service-item';
           const left = document.createElement('div');

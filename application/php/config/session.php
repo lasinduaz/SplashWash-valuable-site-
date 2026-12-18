@@ -39,3 +39,29 @@ function destroy_app_session(): void
     }
     session_destroy();
 }
+
+function get_csrf_token(): string
+{
+    if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function require_csrf_token(): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        http_response_code(405);
+        echo 'Method not allowed.';
+        exit;
+    }
+
+    $provided = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf_token'] ?? '');
+    $expected = $_SESSION['csrf_token'] ?? '';
+
+    if (!is_string($provided) || !is_string($expected) || $expected === '' || !hash_equals($expected, $provided)) {
+        http_response_code(403);
+        echo 'Invalid or missing CSRF token.';
+        exit;
+    }
+}

@@ -31,8 +31,18 @@ function createService(e) {
   fd.append('car_model', carModel);
   fd.append('service_description', desc);
 
-  fetch('../../php/services/create_service.php', { method: 'POST', body: fd })
-    .then(r => r.text())
+  window.getCsrfToken()
+    .then(csrfToken => fetch('../../php/services/create_service.php', {
+      method: 'POST',
+      body: fd,
+      credentials: 'same-origin',
+      headers: { 'X-CSRF-Token': csrfToken }
+    }))
+    .then(async r => {
+      const text = await r.text();
+      if (!r.ok) throw new Error(text || 'Service request failed.');
+      return text;
+    })
     .then(text => {
       // Render the new item using safe DOM manipulation
       const wrapper = document.createElement('div');
