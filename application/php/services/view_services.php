@@ -1,7 +1,13 @@
 <?php
 // /application/php/services/view_services.php
 
-session_start();
+require_once __DIR__ . '/../config/session.php';
+
+if (!start_app_session()) {
+    http_response_code(401);
+    echo "<div class='service'><p>Session expired. Please log in.</p></div>";
+    exit;
+}
 require_once __DIR__ . '/../config/db_connection.php';
 
 // FIX 1: Broken access control — previously any unauthenticated visitor could

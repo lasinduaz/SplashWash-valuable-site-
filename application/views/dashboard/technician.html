@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../../static/styles/main.css">
   <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/3774/3774278.png" type="image/x-icon">
 </head>
-<body>
+<body data-security-page="view">
   <div class="container">
     <header class="header">
       <div class="brand">
@@ -39,29 +39,25 @@
     async function loadAppointments() {
       const el = document.getElementById('appointments');
       try {
-        const res = await fetch('../../php/services/view_services.php');
+        const res = await fetch('../../php/appointments/view_appointments.php', { credentials: 'same-origin' });
         if (res.status === 401) {
           el.innerHTML = '<div class="small">Please <a href="../auth/login.html" style="color:var(--accent)">log in</a>.</div>';
           return;
         }
-        const html = await res.text();
-        const tmp  = document.createElement('div');
-        tmp.innerHTML = html;
-        const items = tmp.querySelectorAll('.service');
+        const data = await res.json();
+        const items = data.appointments || [];
         if (!items.length) { el.textContent = 'No assigned appointments.'; return; }
         el.innerHTML = '';
         items.forEach(it => {
-          const title = it.querySelector('h4') ? it.querySelector('h4').textContent : 'Unknown';
-          const status = it.querySelectorAll('p')[1] ? it.querySelectorAll('p')[1].textContent : '';
           const node = document.createElement('div');
           node.className = 'service-item';
           const left = document.createElement('div');
           left.className = 'service-left';
           const h4 = document.createElement('h4');
-          h4.textContent = title;
+          h4.textContent = it.car_model || 'Unknown';
           const meta = document.createElement('div');
           meta.className = 'meta';
-          meta.textContent = status;
+          meta.textContent = `${it.scheduled_for} - ${it.status}`;
           left.appendChild(h4);
           left.appendChild(meta);
           node.appendChild(left);
@@ -73,5 +69,6 @@
     }
     loadAppointments();
   </script>
+  <script src="../../static/scripts/security-lab.js"></script>
 </body>
 </html>
