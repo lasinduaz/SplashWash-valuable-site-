@@ -18,7 +18,13 @@
     button.addEventListener('click', async () => {
       button.disabled = true;
       try {
-        const response = await fetch(logoutUrl, { method: 'POST' });
+        const fd = new FormData();
+        if (window.csrfToken) fd.append('csrf_token', window.csrfToken);
+        const response = await fetch(logoutUrl, {
+          method: 'POST',
+          body: fd,
+          credentials: 'same-origin'
+        });
         if (!response.ok) throw new Error('Logout failed');
         window.location.href = loginUrl;
       } catch (error) {
@@ -32,7 +38,10 @@
   fetch(statusUrl, { credentials: 'same-origin' })
     .then(response => response.ok ? response.json() : null)
     .then(state => {
-      if (state && state.authenticated) addLogoutButton();
+      if (state && state.authenticated) {
+        window.csrfToken = state.csrf_token || window.csrfToken;
+        addLogoutButton();
+      }
     })
     .catch(() => {
       // Unauthenticated pages do not need to display a session error.

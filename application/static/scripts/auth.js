@@ -3,6 +3,7 @@
 
 async function postForm(url, formEl) {
   const fd = new FormData(formEl);
+  if (window.csrfToken) fd.append('csrf_token', window.csrfToken);
   const opts = { method: 'POST', body: fd };
   const res = await fetch(url, opts);
   const text = await res.text();
@@ -22,6 +23,14 @@ function showFieldMessage(msgEl, text, isSuccess) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  fetch('../../php/auth/session_status.php', { credentials: 'same-origin' })
+    .then(response => response.json())
+    .then(state => {
+      window.csrfToken = state.csrf_token || '';
+    })
+    .catch(() => {
+      window.csrfToken = '';
+    });
 
   // ── Login form ──────────────────────────────────────────────────────────────
   const loginForm = document.getElementById('loginForm');
@@ -73,7 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       const uname = document.getElementById('rusername').value.trim();
       const pass  = document.getElementById('rpassword').value; // FIX 2: don't trim passwords
-      const role  = document.getElementById('role').value;
       const msg   = document.getElementById('rmsg');
 
       // FIX 5: Validate username length (was only checking password length)

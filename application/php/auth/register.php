@@ -1,13 +1,24 @@
 <?php
 // /application/php/auth/register.php
 
-session_start();
+require_once __DIR__ . '/../config/session.php';
+
+if (!start_app_session()) {
+    http_response_code(401);
+    echo "Session expired.";
+    exit;
+}
+if (!validate_csrf_token()) {
+    http_response_code(403);
+    echo "Invalid CSRF token.";
+    exit;
+}
 require_once __DIR__ . '/../config/db_connection.php';
 require_once __DIR__ . '/../config/input_security.php';
 
 $username = trim($_POST['username'] ?? '');
 $password = $_POST['password'] ?? '';
-$role     = $_POST['role'] ?? 'customer';
+$role     = 'customer';
 
 block_sql_injection([$username, $password, $role], 'register');
 
@@ -30,12 +41,6 @@ if (strlen($password) < 6) {
     http_response_code(400);
     echo "Password must be at least 6 characters.";
     exit;
-}
-
-// FIX 4 Role whitelist — prevent escalating to 'admin' via POST manipulation
-$allowed_roles = ['customer', 'technician'];
-if (!in_array($role, $allowed_roles, true)) {
-    $role = 'customer';
 }
 
 // FIX 5 Hash the password before storing (was stored as plaintext)

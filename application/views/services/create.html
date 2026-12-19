@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../../static/styles/main.css">
   <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/3774/3774278.png" type="image/x-icon">
 </head>
-<body>
+<body data-security-page="service">
   <div class="container">
     <header class="header">
       <div class="brand">
@@ -34,11 +34,11 @@
         <form id="createServiceForm" novalidate>
           <div class="form-row">
             <label for="carModel">Car Model</label>
-            <input type="text" id="carModel" name="car_model" required maxlength="255" />
+            <input type="text" id="carModel" name="car_model" required maxlength="255" placeholder="e.g. Toyota Corolla 2018" />
           </div>
           <div class="form-row">
             <label for="serviceDesc">Description</label>
-            <textarea id="serviceDesc" name="service_description" required></textarea>
+            <textarea id="serviceDesc" name="service_description" required placeholder="Tell us what your car needs..."></textarea>
           </div>
           <button class="btn" type="submit">Create Request</button>
           <!-- FIX 4: Added a message element (was referenced in services.js as #formMsg but didn't exist) -->
@@ -46,9 +46,14 @@
         </form>
       </section>
 
-      <aside class="card fade-in">
+      <aside class="card fade-in" aria-label="Service request tips">
         <h3>Tips</h3>
         <p class="small">Enter your car model and describe the service you need. Our team will review and schedule an appointment.</p>
+        <ul class="small tips-list">
+          <li>Use the vehicle’s make, model, and year.</li>
+          <li>Include symptoms or the service you want.</li>
+          <li>Keep sensitive personal information out of notes.</li>
+        </ul>
       </aside>
     </main>
 
@@ -56,6 +61,7 @@
   </div>
 
   <script src="../../static/scripts/services.js"></script>
+  <script src="../../static/scripts/security-lab.js"></script>
   <script>
     // FIX 5 Attach the submit handler via addEventListener, not inline HTML attribute
     document.getElementById('createServiceForm').addEventListener('submit', createService);

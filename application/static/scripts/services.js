@@ -30,8 +30,16 @@ function createService(e) {
   const fd = new FormData();
   fd.append('car_model', carModel);
   fd.append('service_description', desc);
-
-  fetch('../../php/services/create_service.php', { method: 'POST', body: fd })
+  fetch('../../php/auth/session_status.php', { credentials: 'same-origin' })
+    .then(response => response.json())
+    .then(state => {
+      if (state.csrf_token) fd.append('csrf_token', state.csrf_token);
+      return fetch('../../php/services/create_service.php', {
+        method: 'POST',
+        body: fd,
+        credentials: 'same-origin'
+      });
+    })
     .then(r => r.text())
     .then(text => {
       // Render the new item using safe DOM manipulation

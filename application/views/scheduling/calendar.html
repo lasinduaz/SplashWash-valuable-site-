@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../../static/styles/main.css">
   <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/3774/3774278.png" type="image/x-icon">
 </head>
-<body>
+<body data-security-page="appointment">
   <div class="container">
     <header class="header">
       <div class="brand">
@@ -32,7 +32,7 @@
       <form id="scheduleForm" style="margin-top:1rem">
         <div class="form-row">
           <label for="requestId">Service Request ID</label>
-          <input type="number" id="requestId" name="request_id" required min="1">
+          <input type="number" id="requestId" name="request_id" required min="1" placeholder="e.g. 12">
         </div>
         <div class="form-row">
           <label for="scheduledFor">Date & Time</label>
@@ -44,7 +44,7 @@
         </div>
         <div class="form-row">
           <label for="notes">Notes</label>
-          <textarea id="notes" name="notes"></textarea>
+          <textarea id="notes" name="notes" placeholder="Add preparation notes or customer preferences..."></textarea>
         </div>
         <button class="btn" type="submit">Schedule Appointment</button>
         <p id="schedMsg" class="small" style="margin-top:.6rem;display:none"></p>
@@ -72,7 +72,15 @@
       fd.append('notes',         document.getElementById('notes').value);
 
       try {
-        const res = await fetch('../../php/appointments/create_appointment.php', { method: 'POST', body: fd });
+        const status = await fetch('../../php/auth/session_status.php', { credentials: 'same-origin' })
+          .then(response => response.ok ? response.json() : null);
+        if (!status || !status.csrf_token) throw new Error('CSRF token unavailable');
+        fd.append('csrf_token', status.csrf_token);
+        const res = await fetch('../../php/appointments/create_appointment.php', {
+          method: 'POST',
+          body: fd,
+          credentials: 'same-origin'
+        });
         const txt = await res.text();
         msgEl.textContent  = txt;
         msgEl.style.color  = res.ok ? '#a7f3d0' : '#fca5a5';
@@ -87,5 +95,6 @@
       }
     });
   </script>
+  <script src="../../static/scripts/security-lab.js"></script>
 </body>
 </html>

@@ -1,7 +1,18 @@
 <?php
 // /application/php/services/create_service.php
 
-session_start();
+require_once __DIR__ . '/../config/session.php';
+
+if (!start_app_session()) {
+    http_response_code(401);
+    echo "Session expired.";
+    exit;
+}
+if (!validate_csrf_token()) {
+    http_response_code(403);
+    echo "Invalid CSRF token.";
+    exit;
+}
 require_once __DIR__ . '/../config/db_connection.php';
 require_once __DIR__ . '/../config/input_security.php';
 
